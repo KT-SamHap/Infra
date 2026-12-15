@@ -1,0 +1,25 @@
+# laptop.yml로 복사한 뒤 TODO를 채웁니다.
+# 노트북에 우분투 가상머신 2대를 띄운 구성입니다.
+# 메모리가 8GB라면 agent 부분을 지우고 k3s 한 대만 씁니다.
+k3s_cluster:
+  children:
+    server:
+      hosts:
+        lab-1:
+          ansible_host: 10.50.0.11    # TODO: 첫 번째 가상머신 IP
+    agent:
+      hosts:
+        lab-2:
+          ansible_host: 10.50.0.12    # TODO: 두 번째 가상머신 IP
+
+  vars:
+    ansible_user: ubuntu              # TODO: 가상머신 로그인 이름
+    ansible_ssh_private_key_file: ~/.ssh/laptop
+    ansible_ssh_common_args: -o StrictHostKeyChecking=accept-new
+
+    # kt cloud와 같은 버전을 씁니다.
+    k3s_version: v1.37.3+k3s1
+    api_endpoint: "{{ hostvars[groups['server'][0]]['ansible_host'] }}"
+
+    # 내 컴퓨터의 kubectl에 등록되는 이름입니다. 두 클러스터가 섞이지 않게 다르게 둡니다.
+    cluster_context: laptop
